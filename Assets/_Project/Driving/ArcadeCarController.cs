@@ -12,6 +12,7 @@ public sealed class ArcadeCarController : MonoBehaviour
     float throttle, steering;
     bool handbrake, nitro;
     public float NitroRemaining { get; private set; }
+    public float Steering => steering;
     public int Contacts { get; private set; }
 
     void Awake()
