@@ -5766,12 +5766,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarCamera
   target: {fileID: 2028906818}
-  distance: 6.35
-  height: 2.26
-  turnResponse: 7.5
-  baseFov: 59
-  boostFov: 11
-  vibration: 0.026
+  config: {fileID: 11400000, guid: 21bc40274742f1e4887374810170e399, type: 2}
 --- !u!1 &972452231
 GameObject:
   m_ObjectHideFlags: 0

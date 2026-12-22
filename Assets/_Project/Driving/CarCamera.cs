@@ -4,52 +4,219 @@ using UnityEngine;
 public sealed class CarCamera : MonoBehaviour
 {
     [SerializeField] ArcadeCarController target;
-    [SerializeField] float distance = 6.35f;
-    [SerializeField] float height = 2.26f;
-    [SerializeField] float turnResponse = 7.5f;
-    [SerializeField] float baseFov = 59f;
-    [SerializeField] float boostFov = 11f;
-    [SerializeField] float vibration = .026f;
+    [SerializeField] CameraConfigSO config;
+
     Camera lens;
+    Rigidbody targetBody;
     Quaternion heading;
-    Vector3 previous;
+    float smoothedEyeY;
+    float smoothedFocusY;
+    float smoothedLateral;
+    Vector3 previousPos;
+    float previousSpeedKph;
     float launch;
+    float currentPullback;
+    float currentRoll;
+    float currentPitch;
+    float currentFov;
+    float shakeSeed;
+    bool initialized;
+
+    // Fallback values if config asset is not yet assigned.
+    float Distance => config ? config.distance : 6.2f;
+    float Height => config ? config.height : 2.15f;
+    float LookAhead => config ? config.lookAhead : 5.4f;
+    float FocusHeight => config ? config.focusHeight : 0.42f;
+    float LaunchSpeedKph => config ? config.launchSpeedKph : 43f;
+    float TurnResponse => config ? config.turnResponse : 7.2f;
+    float VelocityFollow => config ? config.velocityFollow : 0.55f;
+    float FollowSharpness => config ? config.followSharpness : 14f;
+    float VerticalSharpness => config ? config.verticalSharpness : 10f;
+    float AccelPullback => config ? config.accelPullback : 0.55f;
+    float BoostPullback => config ? config.boostPullback : 0.85f;
+    float BrakePushIn => config ? config.brakePushIn : 0.35f;
+    float BaseFov => config ? config.baseFov : 59f;
+    float IntroFovDrop => config ? config.introFovDrop : 5.5f;
+    float SpeedFovGain => config ? config.speedFovGain : 10f;
+    float BoostFovGain => config ? config.boostFovGain : 10.5f;
+    float BrakeFovDrop => config ? config.brakeFovDrop : 2.2f;
+    float MaxFov => config ? config.maxFov : 86f;
+    float FovResponse => config ? config.fovResponse : 6f;
+    float MaxRoll => config ? config.maxRollDegrees : 3.2f;
+    float SteerRollGain => config ? config.steerRollGain : 0.085f;
+    float SlipRollGain => config ? config.slipRollGain : 0.28f;
+    float MaxPitch => config ? config.maxPitchDegrees : 2.2f;
+    float TiltResponse => config ? config.tiltResponse : 7f;
+    float SpeedShake => config ? config.speedShake : 0.022f;
+    float BoostShake => config ? config.boostShake : 0.042f;
+    float SlipShake => config ? config.slipShake : 0.028f;
+    float AngularShake => config ? config.angularShakeDegrees : 0.48f;
+    float ShakeFrequency => config ? config.shakeFrequency : 21f;
 
     void OnEnable()
     {
         lens = GetComponent<Camera>();
+        shakeSeed = Random.Range(0f, 100f);
+        CacheTargetBody();
         if (target) Snap();
+    }
+
+    void CacheTargetBody()
+    {
+        targetBody = target ? target.GetComponent<Rigidbody>() : null;
     }
 
     void Snap()
     {
-        launch = 0;
-        heading = Quaternion.Euler(0, target.transform.eulerAngles.y, 0);
-        previous = target.transform.position;
-        lens.fieldOfView = baseFov;
+        if (!target) return;
+        launch = 0f;
+        currentPullback = 0f;
+        smoothedLateral = 0f;
+        currentRoll = 0f;
+        currentPitch = 0f;
+        previousSpeedKph = target.SpeedKph;
+        previousPos = target.transform.position;
+        heading = Quaternion.Euler(0f, target.transform.eulerAngles.y, 0f);
+        currentFov = Mathf.Clamp(BaseFov - IntroFovDrop, 35f, MaxFov);
+        lens.fieldOfView = currentFov;
+
+        Vector3 offset = new Vector3(-1.48f, Height - 1.24f, -Distance + 1.1f);
+        Vector3 eye = previousPos + heading * offset;
+        Vector3 focus = previousPos + heading * new Vector3(0f, FocusHeight - 0.17f, LookAhead - 4.85f);
+        smoothedEyeY = eye.y;
+        smoothedFocusY = focus.y;
+        transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focus - eye, Vector3.up));
+        initialized = true;
     }
 
     void LateUpdate()
     {
-        Vector3 p = target.transform.position;
-        if ((p - previous).sqrMagnitude > 100) Snap();
-        previous = p;
-        float speed = Mathf.InverseLerp(20, 200, target.SpeedKph);
-        float dt = Time.deltaTime;
-        heading = Quaternion.Slerp(heading, Quaternion.Euler(0, target.transform.eulerAngles.y, 0), 1 - Mathf.Exp(-turnResponse * dt));
-        launch = Mathf.Max(launch, Mathf.Clamp01(target.SpeedKph / 43));
-        float intro = 1 - Mathf.SmoothStep(0, 1, launch);
-        float fov = baseFov - 6 * intro + 7 * speed + (target.IsBoosting ? boostFov : 0);
-        lens.fieldOfView = Mathf.Lerp(lens.fieldOfView, fov, 1 - Mathf.Exp(-5 * dt));
+        if (!target) return;
+        if (!targetBody) CacheTargetBody();
+        if (!initialized) Snap();
 
-        // Keep the chase distance independent of speed and frame rate.
-        Vector3 offset = new Vector3(-1.48f * intro, height - 1.24f * intro, -distance + 1.1f * intro);
-        float t = Time.time * 19;
-        float amount = vibration * Mathf.InverseLerp(115, 210, target.SpeedKph);
-        Vector3 jitter = new Vector3(Mathf.PerlinNoise(t, 3) - .5f, Mathf.PerlinNoise(7, t) - .5f, 0);
-        Vector3 focus = p + heading * new Vector3(0, .28f - .17f * intro, 5 - 4.85f * intro);
-        Vector3 eye = p + heading * offset;
-        transform.SetPositionAndRotation(eye + heading * (jitter * (2 * amount)),
-            Quaternion.LookRotation(focus - eye, Vector3.up));
+        float dt = Time.deltaTime;
+        if (dt <= 0.00001f) return;
+
+        Vector3 carPos = target.transform.position;
+        float speedKph = target.SpeedKph;
+        float jumpSqr = (carPos - previousPos).sqrMagnitude;
+        bool likelyReset = jumpSqr > 100f || (jumpSqr > 0.25f && previousSpeedKph > 15f && speedKph < 1f);
+        if (likelyReset)
+        {
+            Snap();
+            return;
+        }
+
+        float accelKphPerSec = (speedKph - previousSpeedKph) / dt;
+        previousPos = carPos;
+        previousSpeedKph = speedKph;
+
+        float speedNorm = Mathf.InverseLerp(18f, 210f, speedKph);
+        float curvedSpeed = speedNorm * speedNorm * 0.65f + speedNorm * 0.35f;
+
+        // Blend chase yaw between car heading and velocity direction so slides frame the exit.
+        Vector3 flatForward = Vector3.ProjectOnPlane(target.transform.forward, Vector3.up);
+        float targetYaw = flatForward.sqrMagnitude > 0.001f
+            ? Quaternion.LookRotation(flatForward.normalized, Vector3.up).eulerAngles.y
+            : target.transform.eulerAngles.y;
+
+        Vector3 flatVel = targetBody ? Vector3.ProjectOnPlane(targetBody.linearVelocity, Vector3.up) : flatForward * (speedKph / 3.6f);
+        float signedSlip = 0f;
+        if (flatVel.sqrMagnitude > 9f && flatForward.sqrMagnitude > 0.001f)
+        {
+            Vector3 velDir = flatVel.normalized;
+            Vector3 fwdDir = flatForward.normalized;
+            float forwardDot = Vector3.Dot(fwdDir, velDir);
+            if (forwardDot > 0.1f)
+            {
+                float velYaw = Quaternion.LookRotation(velDir, Vector3.up).eulerAngles.y;
+                float driftBlend = VelocityFollow * Mathf.InverseLerp(12f, 55f, speedKph);
+                targetYaw = Mathf.LerpAngle(targetYaw, velYaw, driftBlend);
+            }
+            signedSlip = Vector3.Dot(flatVel, Vector3.Cross(Vector3.up, fwdDir));
+        }
+
+        float yawAlpha = 1f - Mathf.Exp(-TurnResponse * dt);
+        heading = Quaternion.Slerp(heading, Quaternion.Euler(0f, targetYaw, 0f), yawAlpha);
+
+        // Smooth one-shot transition from low rear-quarter launch angle into chase view.
+        launch = Mathf.Max(launch, Mathf.Clamp01(speedKph / Mathf.Max(1f, LaunchSpeedKph)));
+        float intro = 1f - Mathf.SmoothStep(0f, 1f, launch);
+
+        // Dynamic pullback: breathe back on acceleration/nitro, tuck in slightly under braking.
+        float accelNorm = Mathf.Clamp(accelKphPerSec / 35f, -1.2f, 1.4f);
+        float targetPullback = target.IsBoosting
+            ? BoostPullback + Mathf.Max(0f, accelNorm) * AccelPullback * 0.45f
+            : target.IsBraking
+                ? -BrakePushIn * Mathf.Clamp01(speedKph / 40f)
+                : Mathf.Max(0f, accelNorm) * AccelPullback;
+        float pullbackRate = target.IsBoosting ? 6.5f : 3.8f;
+        currentPullback = Mathf.Lerp(currentPullback, targetPullback, 1f - Mathf.Exp(-pullbackRate * dt));
+
+        // Dynamic FOV with faster kick on boost and softer release.
+        float targetFov = BaseFov
+            - IntroFovDrop * intro
+            + SpeedFovGain * curvedSpeed
+            + (target.IsBoosting ? BoostFovGain : 0f)
+            - (target.IsBraking ? BrakeFovDrop * Mathf.Clamp01(speedKph / 50f) : 0f);
+        targetFov = Mathf.Clamp(targetFov, 35f, MaxFov);
+        float fovRate = target.IsBoosting ? FovResponse * 1.45f : FovResponse;
+        currentFov = Mathf.Lerp(currentFov, targetFov, 1f - Mathf.Exp(-fovRate * dt));
+        lens.fieldOfView = currentFov;
+
+        // Keep chase distance speed-independent: smooth local offsets and world Y only.
+        float targetLateral = Mathf.Clamp(-signedSlip * 0.08f, -0.55f, 0.55f) * (1f - intro);
+        smoothedLateral = Mathf.Lerp(smoothedLateral, targetLateral, 1f - Mathf.Exp(-FollowSharpness * 0.55f * dt));
+
+        float sideOffset = -1.48f * intro + smoothedLateral;
+        float desiredHeight = Height - 1.24f * intro + 0.08f * speedNorm * (1f - intro);
+        float desiredDist = -Distance + 1.1f * intro - currentPullback * (1f - intro);
+        Vector3 eye = carPos + heading * new Vector3(sideOffset, desiredHeight, desiredDist);
+        Vector3 focus = carPos + heading * new Vector3(
+            smoothedLateral * 0.35f,
+            FocusHeight - 0.17f * intro,
+            LookAhead - 4.85f * intro + currentPullback * 0.35f * (1f - intro));
+
+        float vertAlpha = 1f - Mathf.Exp(-VerticalSharpness * dt);
+        smoothedEyeY = Mathf.Lerp(smoothedEyeY, eye.y, vertAlpha);
+        smoothedFocusY = Mathf.Lerp(smoothedFocusY, focus.y, vertAlpha);
+        eye.y = smoothedEyeY;
+        focus.y = smoothedFocusY;
+
+        // Subtle roll into corners/drift (including high-speed lateral G) and pitch nod under accel/brake.
+        float steerFactor = target.Steering * Mathf.Clamp01(speedKph / 35f);
+        float lateralG = targetBody ? targetBody.angularVelocity.y * (speedKph / 3.6f) : 0f;
+        float targetRoll = Mathf.Clamp(
+            steerFactor * SteerRollGain + lateralG * 0.075f - signedSlip * SlipRollGain,
+            -MaxRoll,
+            MaxRoll) * (1f - intro * 0.8f);
+        float targetPitch = Mathf.Clamp(
+            (target.IsBoosting ? -0.9f : 0f) - accelNorm * 0.7f,
+            -MaxPitch,
+            MaxPitch) * (1f - intro * 0.7f);
+        float tiltAlpha = 1f - Mathf.Exp(-TiltResponse * dt);
+        currentRoll = Mathf.Lerp(currentRoll, targetRoll, tiltAlpha);
+        currentPitch = Mathf.Lerp(currentPitch, targetPitch, tiltAlpha);
+
+        // Layered micro-shake: smooth high-speed tremor + sharper boost and slip rumble.
+        float speedShakeAmt = SpeedShake * Mathf.InverseLerp(95f, 210f, speedKph);
+        float boostShakeAmt = target.IsBoosting ? BoostShake : 0f;
+        float slipShakeAmt = SlipShake * Mathf.Clamp01((target.Slip - 2f) / 10f);
+        float totalShake = (speedShakeAmt + boostShakeAmt + slipShakeAmt) * (1f - intro * 0.6f);
+
+        float t = Time.time * ShakeFrequency + shakeSeed;
+        float nx = (Mathf.PerlinNoise(t, 3.1f) - 0.5f) * 2f;
+        float ny = (Mathf.PerlinNoise(7.4f, t) - 0.5f) * 2f;
+        float nr = (Mathf.PerlinNoise(t * 1.35f, 11.7f) - 0.5f) * 2f;
+        Vector3 shakeOffset = heading * new Vector3(nx * totalShake, ny * totalShake * 0.75f, 0f);
+
+        float shakeRatio = (SpeedShake + BoostShake + SlipShake) > 0.0001f
+            ? Mathf.Clamp01(totalShake / (SpeedShake + BoostShake + SlipShake))
+            : 0f;
+
+        Quaternion look = Quaternion.LookRotation(focus - eye, Vector3.up);
+        Quaternion tilt = Quaternion.Euler(currentPitch + ny * AngularShake * 0.35f * shakeRatio, 0f, currentRoll + nr * AngularShake * shakeRatio);
+        transform.SetPositionAndRotation(eye + shakeOffset, look * tilt);
     }
 }
