@@ -5,10 +5,10 @@ public sealed class DriveHud : MaskableGraphic
 {
     [SerializeField] ArcadeCarController car;
     [SerializeField] MeshFilter road;
-    [SerializeField] Text speedLabel, peakLabel;
+    [SerializeField] Text speedLabel;
     [SerializeField] float mapRange = 190;
     Vector3[] route;
-    int speed = -1, peak;
+    int speed = -1;
     static readonly Color32 Ink = new Color32(7, 12, 24, 245);
     static readonly Color32 Ice = new Color32(58, 237, 241, 255);
     static readonly Color32 Ember = new Color32(255, 108, 38, 255);
@@ -34,11 +34,7 @@ public sealed class DriveHud : MaskableGraphic
         {
             speed = now;
             speedLabel.text = speed.ToString();
-            if (speed > peak)
-            {
-                peak = speed;
-                peakLabel.text = peak.ToString("000");
-            }
+
         }
         SetVerticesDirty();
     }
@@ -103,9 +99,6 @@ public sealed class DriveHud : MaskableGraphic
             Arc(vh, p, Dim, 93, 10, a, a+3.8f);
             Arc(vh, p, car && car.IsBoosting ? Snow : Ice, 93, 10, a, a+3.8f*Mathf.Clamp01(20*fill-i));
         }
-        Vector2 top = new Vector2(r.xMax-27, r.yMax-26);
-        Quad(vh, Ink, top, top+new Vector2(-177,0), top+new Vector2(-191,-37), top+new Vector2(0,-37));
-        Stroke(vh, Ember, top+new Vector2(-176,0), top+new Vector2(-190,-37), 4);
         DrawMap(vh, new Vector2(r.xMin+121, r.yMin+119));
     }
 

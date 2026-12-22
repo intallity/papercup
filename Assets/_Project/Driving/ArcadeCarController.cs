@@ -12,6 +12,7 @@ public sealed class ArcadeCarController : MonoBehaviour
     float throttle, steering;
     bool handbrake, nitro;
     public float NitroRemaining { get; private set; }
+    public bool IsBraking { get; private set; }
     public bool IsBoosting { get; private set; }
     public float NitroFraction => config.nitroSeconds > 0 ? Mathf.Clamp01(NitroRemaining / config.nitroSeconds) : 0;
     public float SpeedKph => body ? Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up).magnitude * 3.6f : 0;
@@ -38,6 +39,7 @@ public sealed class ArcadeCarController : MonoBehaviour
     public void ResetCar()
     {
         body.linearVelocity = body.angularVelocity = Vector3.zero;
+        IsBraking = false;
         IsBoosting = false;
         body.position = spawn;
         body.rotation = heading;
@@ -46,6 +48,7 @@ public sealed class ArcadeCarController : MonoBehaviour
 
     void FixedUpdate()
     {
+        IsBraking = false;
         IsBoosting = false;
         Contacts = 0;
         foreach (Transform point in suspensionPoints)
@@ -68,6 +71,7 @@ public sealed class ArcadeCarController : MonoBehaviour
         float speed = Vector3.Dot(v, forward);
         float side = Vector3.Dot(v, right);
         bool braking = speed * throttle < 0;
+        IsBraking = braking || handbrake || (throttle < 0 && speed >= 0);
         bool boost = nitro && throttle > 0 && !braking && !handbrake && NitroRemaining > 0;
         IsBoosting = boost;
         if (boost) NitroRemaining = Mathf.Max(0, NitroRemaining - dt);
