@@ -12,18 +12,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a11c18f6aea4c64aad4ca6360f4a827, type: 3}
   m_Name: Starter
   m_EditorClassIdentifier: Assembly-CSharp::CarConfigSO
-  acceleration: 10
+  acceleration: 7.6
   maxSpeedKph: 175
   reverseKph: 32
-  brake: 21
-  coast: 1.8
-  turnDegreesPerSecond: 90
-  grip: 16
-  handbrakeSlip: 0.88
-  handbrakeDrag: 5
-  nitroAcceleration: 14
+  brake: 12
+  coast: 1.1
+  mass: 1480
+  steeringLock: 31
+  steeringTime: 0.32
+  speedSteer: 10.5
+  frontGrip: 1.15
+  rearGrip: 1.24
+  yawDamping: 1.25
+  centreHeight: 0.33
+  handbrakeSlip: 0.59
+  handbrakeDrag: 4
+  nitroAcceleration: 5
   nitroSeconds: 4
   nitroSpeedMultiplier: 1.25
   restLength: 0.65
-  spring: 30000
-  damper: 4600
+  spring: 41000
+  damper: 4700
+  volume: 0.7
+  idleVolume: 0.42
+  engineVolume: 0.8
+  blipVolume: 0.35
+  tireVolume: 0.42
+  windVolume: 0.31
+  pitch: 1

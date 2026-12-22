@@ -24,7 +24,7 @@ public sealed class CarCamera : MonoBehaviour
     void Snap()
     {
         launch = 0;
-        heading = target.transform.rotation;
+        heading = Quaternion.Euler(0, target.transform.eulerAngles.y, 0);
         previous = target.transform.position;
         lens.fieldOfView = baseFov;
     }
@@ -36,7 +36,7 @@ public sealed class CarCamera : MonoBehaviour
         previous = p;
         float speed = Mathf.InverseLerp(20, 200, target.SpeedKph);
         float dt = Time.deltaTime;
-        heading = Quaternion.Slerp(heading, target.transform.rotation, 1 - Mathf.Exp(-turnResponse * dt));
+        heading = Quaternion.Slerp(heading, Quaternion.Euler(0, target.transform.eulerAngles.y, 0), 1 - Mathf.Exp(-turnResponse * dt));
         launch = Mathf.Max(launch, Mathf.Clamp01(target.SpeedKph / 43));
         float intro = 1 - Mathf.SmoothStep(0, 1, launch);
         float fov = baseFov - 6 * intro + 7 * speed + (target.IsBoosting ? boostFov : 0);
