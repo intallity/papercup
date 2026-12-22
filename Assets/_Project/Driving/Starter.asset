@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a11c18f6aea4c64aad4ca6360f4a827, type: 3}
+  m_Name: Starter
+  m_EditorClassIdentifier: Assembly-CSharp::CarConfigSO
+  acceleration: 10
+  maxSpeedKph: 175
+  reverseKph: 32
+  brake: 21
+  coast: 1.8
+  turnDegreesPerSecond: 90
+  grip: 16
+  handbrakeSlip: 0.88
+  handbrakeDrag: 5
+  nitroAcceleration: 14
+  nitroSeconds: 4
+  nitroSpeedMultiplier: 1.25
+  restLength: 0.65
+  spring: 30000
+  damper: 4600
