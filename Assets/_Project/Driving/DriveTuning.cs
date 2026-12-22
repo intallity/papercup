@@ -98,7 +98,7 @@ public sealed class DriveTuning : MonoBehaviour
                 Field("Громкость",ref c.volume,0,1);
                 Field("Холостой ход",ref c.idleVolume,0,1);
                 Field("Под нагрузкой",ref c.engineVolume,0,1);
-                Field("Перегазовка",ref c.blipVolume,0,1);
+                Field("Запуск мотора",ref c.blipVolume,0,1);
                 Field("Шины",ref c.tireVolume,0,1);
                 Field("Ветер",ref c.windVolume,0,1);
                 Field("Высота тона",ref c.pitch,.68f,1.35f);
