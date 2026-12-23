@@ -8,6 +8,7 @@ public sealed class DriveHud : MaskableGraphic
     [SerializeField] float mapRange = 155;
     [SerializeField] Vector3[] extraRoadSegments;
     Vector3[] route;
+    TrafficVehicle[] traffic;
     static readonly Color32 Border = new(228, 223, 208, 220);
     static readonly Color32 Background = new(15, 17, 18, 220);
     static readonly Color32 RoadEdge = new(65, 65, 62, 255);
@@ -17,6 +18,7 @@ public sealed class DriveHud : MaskableGraphic
     protected override void OnEnable()
     {
         base.OnEnable();
+        traffic = FindObjectsByType<TrafficVehicle>(FindObjectsSortMode.None);
         if (!road || !road.sharedMesh) return;
         var vertices = road.sharedMesh.vertices;
         if (vertices.Length < 17 || vertices.Length % 17 != 0) return;
@@ -115,6 +117,16 @@ public sealed class DriveHud : MaskableGraphic
                         if (Clip(ref a,ref b,67f))
                             Stroke(vh,pass==0?RoadEdge:RoadFill,centre+a,centre+b,pass==0?11:7);
                     }
+                }
+            }
+            if (traffic != null)
+            {
+                foreach (var vehicle in traffic)
+                {
+                    if (!vehicle) continue;
+                    Vector2 dot = Project(vehicle.transform.position);
+                    if (dot.sqrMagnitude < 65 * 65)
+                        Circle(vh, centre + dot, 2.3f, new Color32(126, 184, 197, 255));
                 }
             }
             Vector2 north=new(right.z,forward.z);
