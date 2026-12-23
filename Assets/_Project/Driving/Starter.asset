@@ -24,6 +24,7 @@ MonoBehaviour:
   frontGrip: 1.15
   rearGrip: 1.24
   yawDamping: 1.25
+  antiRoll: 32
   centreHeight: 0.33
   handbrakeSlip: 0.59
   handbrakeDrag: 4

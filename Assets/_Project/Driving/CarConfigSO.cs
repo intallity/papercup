@@ -18,6 +18,7 @@ public sealed class CarConfigSO : ScriptableObject
     public float frontGrip = 1.15f;
     public float rearGrip = 1.24f;
     public float yawDamping = 1.25f;
+    [Min(0)] public float antiRoll = 32f;
     public float centreHeight = .33f;
     [Range(0, 0.95f)] public float handbrakeSlip = 0.59f;
     [Min(0)] public float handbrakeDrag = 4;

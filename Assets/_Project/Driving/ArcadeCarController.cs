@@ -79,10 +79,10 @@ public sealed class ArcadeCarController : MonoBehaviour
         float speed = Vector3.Dot(body.linearVelocity, forward);
         float abs = Mathf.Abs(speed);
         float ratio = speed / c.speedSteer;
-        float lockAngle = c.steeringLock / (1 + ratio * ratio);
+        float lockAngle = c.steeringLock / (1 + .65f * ratio * ratio);
         float angle = steerInput * lockAngle;
         steering = Mathf.MoveTowards(steering, angle,
-            dt * lockAngle / c.steeringTime * (steerInput == 0 ? 1.6f : 1f));
+            dt * c.steeringLock / Mathf.Max(.05f, c.steeringTime) * (steerInput == 0 ? 1.6f : 1f));
 
         bool braking = speed * throttle < -.2f;
         IsBraking = braking || handbrake || (throttle < 0 && speed >= 0);
@@ -103,15 +103,22 @@ public sealed class ArcadeCarController : MonoBehaviour
         Slip = 0;
         // Set static sag independently of spring rate so tuning never sinks the wheels.
         float rest = c.restLength - .09f + body.mass * Physics.gravity.magnitude / (4 * c.spring);
+        float frontCompression = 0, rearCompression = 0;
+        int frontContacts = 0, rearContacts = 0;
         foreach (Transform point in suspensionPoints)
         {
             Vector3 p = body.position + body.rotation * point.localPosition;
             if (!Physics.Raycast(p, Vector3.down, out RaycastHit hit, rest,
                 ground, QueryTriggerInteraction.Ignore)) continue;
-            float load = Mathf.Max(0, (rest - hit.distance) * c.spring - body.GetPointVelocity(p).y * c.damper);
+            if (hit.rigidbody == body || hit.normal.y < .45f) continue;
+            float compression = rest - hit.distance;
+            float load = Mathf.Clamp(compression * c.spring - body.GetPointVelocity(p).y * c.damper, 0, body.mass * 8f);
             body.AddForceAtPosition(Vector3.up * load, p);
             Contacts++;
             bool front = point.localPosition.z > 0;
+            float side = Mathf.Sign(point.localPosition.x);
+            if (front) { frontCompression += compression * side; frontContacts++; }
+            else { rearCompression += compression * side; rearContacts++; }
             Vector3 dir = front ? Quaternion.AngleAxis(steering, Vector3.up) * forward : forward;
             Vector3 right = Vector3.Cross(hit.normal, dir).normalized;
             dir = Vector3.Cross(right, hit.normal);
@@ -125,13 +132,20 @@ public sealed class ArcadeCarController : MonoBehaviour
             Vector3 tire = Vector3.ClampMagnitude(dir * longitudinal + right * lateral, capacity);
             body.AddForceAtPosition(tire, hit.point);
         }
+        // Anti-roll bars couple the two wheels of each grounded axle.
+        float roll = (frontContacts == 2 ? frontCompression : 0) + (rearContacts == 2 ? rearCompression : 0);
+        body.AddTorque(body.rotation * Vector3.forward * roll * c.antiRoll, ForceMode.Acceleration);
         IsBoosting = boost && Contacts >= 2;
         if (IsBoosting) NitroRemaining = Mathf.Max(0, NitroRemaining - dt);
         if (Contacts > 0)
             body.AddTorque(Vector3.down * body.angularVelocity.y * c.yawDamping, ForceMode.Acceleration);
 
         Vector3 up = body.rotation * Vector3.up;
-        if (up.y < .94f)
-            body.AddTorque(Vector3.Cross(up, Vector3.up) * 55 - Vector3.ProjectOnPlane(body.angularVelocity, Vector3.up)*9, ForceMode.Acceleration);
+        if (Contacts > 0)
+        {
+            float recovery = Mathf.InverseLerp(.98f, .35f, up.y);
+            body.AddTorque(Vector3.Cross(up, Vector3.up) * (12 + 30 * recovery)
+                - Vector3.ProjectOnPlane(body.angularVelocity, Vector3.up) * 5, ForceMode.Acceleration);
+        }
     }
 }
