@@ -14,6 +14,29 @@ public sealed class GarageDial : MaskableGraphic
     static readonly Color32 Muted = new(97, 96, 87, 255);
     static readonly Color32 Panel = new(18, 19, 20, 224);
 
+    Font arial;
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        if (!Application.isPlaying) return;
+        arial = Font.CreateDynamicFontFromOSFont("Arial", 48);
+        if (!arial) return;
+        foreach (Text label in GetComponentsInChildren<Text>(true))
+            label.font = arial;
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+        if (arial)
+        {
+            foreach (Text label in GetComponentsInChildren<Text>(true))
+                label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Destroy(arial);
+            arial = null;
+        }
+    }
+
     void LateUpdate()
     {
         if (!Application.isPlaying || !engine || !car) return;
