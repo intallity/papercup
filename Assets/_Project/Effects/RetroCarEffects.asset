@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d582df0b4809449daa67cd35ea393cab, type: 3}
+  m_Name: RetroCarEffects
+  m_EditorClassIdentifier: Assembly-CSharp::CarEffectsConfig
+  slipThreshold: 2.2
+  fullSmokeSlip: 9
+  particlesPerSecondPerWheel: 34
+  smokeLifetime: {x: 0.75, y: 1.65}
+  smokeSize: {x: 0.28, y: 0.54}
+  idleRate: 3
+  loadedRate: 8
+  flameRate: 45
+  flameLength: 0.55
+  smokeColor: {r: 0.66, g: 0.66, b: 0.63, a: 0.62}
+  exhaustColor: {r: 0.59, g: 0.61, b: 0.63, a: 0.31}
+  flameColor: {r: 1, g: 0.5, b: 0.17, a: 1}
