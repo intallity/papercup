@@ -19,8 +19,8 @@ public sealed class GarageDial : MaskableGraphic
         if (!Application.isPlaying || !engine || !car) return;
         int value = engine.Gear;
         if (gear) gear.text = value < 0 ? "R" : value == 0 ? "N" : value.ToString();
-        if (speedLabel) speedLabel.text = Mathf.RoundToInt(car.SpeedKph).ToString("000");
-        if (rpmLabel) rpmLabel.text = (engine.Rpm/1000f).ToString("0.0");
+        if (speedLabel) speedLabel.text = Mathf.RoundToInt(car.SpeedKph).ToString();
+        if (rpmLabel) rpmLabel.text = (engine.Rpm/1000f).ToString("0.0") + " RPM";
         SetVerticesDirty();
     }
 
@@ -40,29 +40,8 @@ public sealed class GarageDial : MaskableGraphic
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
-        float rpm = Application.isPlaying && engine ? engine.Rpm : 850;
         float nitro = Application.isPlaying && car ? car.NitroFraction : 1;
-        Box(vh,Panel,0,0,286,136);
-        Box(vh,Paper,0,135,286,1);
-        Box(vh,Muted,0,0,286,1);
-        // Traditional bar tachometer. Empty segments remain visible.
-        for(int i=0;i<36;i++)
-        {
-            float x=12+i*7.28f;
-            float height=12+i*.22f;
-            float fill=Mathf.Clamp01(rpm/9000f*36-i);
-            Box(vh,Muted,x,101,5,height);
-            Box(vh,i>=30?Red:Paper,x,101,5,height*fill);
-        }
-        Box(vh,Muted,12,98,262,1);
-        Box(vh,Muted,201,36,1,55);
-        Box(vh,Muted,12,31,262,1);
-        // Nitro reserve, expressed in five simple rectangular cells.
-        for(int i=0;i<5;i++)
-        {
-            float x=62+i*42.4f;
-            Box(vh,Muted,x,10,39,9);
-            Box(vh,Amber,x,10,39*Mathf.Clamp01(nitro*5-i),9);
-        }
+        Box(vh,new Color32(8,8,8,240),111,10,163,9);
+        Box(vh,new Color32(224,225,215,255),114,12,157*Mathf.Clamp01(nitro),5);
     }
 }
