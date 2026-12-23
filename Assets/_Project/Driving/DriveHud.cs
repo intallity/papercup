@@ -6,6 +6,7 @@ public sealed class DriveHud : MaskableGraphic
     [SerializeField] ArcadeCarController car;
     [SerializeField] MeshFilter road;
     [SerializeField] float mapRange = 155;
+    [SerializeField] Vector3[] extraRoadSegments;
     Vector3[] route;
     static readonly Color32 Border = new(228, 223, 208, 220);
     static readonly Color32 Background = new(15, 17, 18, 220);
@@ -104,6 +105,16 @@ public sealed class DriveHud : MaskableGraphic
                     if (Clip(ref a,ref b,67f))
                         Stroke(vh,pass==0?RoadEdge:RoadFill,centre+a,centre+b,pass==0?11:7);
                     previous=next;
+                }
+                if (extraRoadSegments != null)
+                {
+                    for (int i=0; i+1<extraRoadSegments.Length; i+=2)
+                    {
+                        Vector2 a=Project(extraRoadSegments[i]);
+                        Vector2 b=Project(extraRoadSegments[i+1]);
+                        if (Clip(ref a,ref b,67f))
+                            Stroke(vh,pass==0?RoadEdge:RoadFill,centre+a,centre+b,pass==0?11:7);
+                    }
                 }
             }
             Vector2 north=new(right.z,forward.z);
