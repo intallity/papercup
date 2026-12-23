@@ -20,6 +20,8 @@ public sealed class CarKeyboardInput : MonoBehaviour
             k.dKey.ReadValue() - k.aKey.ReadValue(),
             k.spaceKey.isPressed, k.leftShiftKey.isPressed);
         if (k.rKey.wasPressedThisFrame) car.ResetCar();
+        if (k.escapeKey.wasPressedThisFrame)
+            UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
     }
 
     void OnDisable()
