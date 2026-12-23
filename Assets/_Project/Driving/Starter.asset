@@ -31,6 +31,8 @@ MonoBehaviour:
   nitroAcceleration: 5
   nitroSeconds: 4
   nitroSpeedMultiplier: 1.25
+  nitroCruiseRecharge: 0.06
+  nitroDriftRecharge: 0.45
   restLength: 0.65
   spring: 41000
   damper: 4700

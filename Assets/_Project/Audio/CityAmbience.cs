@@ -8,7 +8,7 @@ public sealed class CityAmbience : MonoBehaviour
     void Awake()
     {
         const int rate = 22050;
-        const int seconds = 32;
+        const int seconds = 16;
         var samples = new float[rate * seconds];
         var random = new System.Random(412);
         float low = 0, mid = 0;

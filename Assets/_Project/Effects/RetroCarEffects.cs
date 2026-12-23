@@ -6,6 +6,8 @@ public sealed class RetroCarEffects : MonoBehaviour
 {
     [SerializeField] CarEffectsConfig settings;
     [SerializeField] Shader particleShader;
+    [SerializeField] Transform[] rearTyrePoints;
+    [SerializeField] Transform[] exhaustPoints;
     ArcadeCarController car;
     Rigidbody body;
     ParticleSystem smoke, exhaust, flame;
@@ -101,45 +103,78 @@ public sealed class RetroCarEffects : MonoBehaviour
         while (smokeBudget >= 1)
         {
             smokeBudget--;
-            EmitTyre(-1);
-            EmitTyre(1);
+            if (rearTyrePoints != null && rearTyrePoints.Length > 0)
+            {
+                for (int i = 0; i < rearTyrePoints.Length; i++)
+                    if (rearTyrePoints[i]) EmitTyreAt(rearTyrePoints[i].position);
+            }
+            else
+            {
+                EmitTyre(-1);
+                EmitTyre(1);
+            }
         }
         while (exhaustBudget >= 1)
         {
             exhaustBudget--;
-            EmitExhaust(-1,false);
-            EmitExhaust(1,false);
+            if (exhaustPoints != null && exhaustPoints.Length > 0)
+            {
+                for (int i = 0; i < exhaustPoints.Length; i++)
+                    if (exhaustPoints[i]) EmitExhaustAt(exhaustPoints[i].position, false);
+            }
+            else
+            {
+                EmitExhaust(-1, false);
+                EmitExhaust(1, false);
+            }
         }
         while (flameBudget >= 1)
         {
             flameBudget--;
-            EmitExhaust(-1,true);
-            EmitExhaust(1,true);
+            if (exhaustPoints != null && exhaustPoints.Length > 0)
+            {
+                for (int i = 0; i < exhaustPoints.Length; i++)
+                    if (exhaustPoints[i]) EmitExhaustAt(exhaustPoints[i].position, true);
+            }
+            else
+            {
+                EmitExhaust(-1, true);
+                EmitExhaust(1, true);
+            }
         }
     }
 
     void EmitTyre(float side)
     {
-        Vector3 position = transform.TransformPoint(new Vector3(side*.77f,-.21f,-1.34f));
-        if (!Physics.Raycast(position+Vector3.up*.3f,Vector3.down,out var hit,.8f,1,QueryTriggerInteraction.Ignore)) return;
-        var velocity = body.linearVelocity*.13f + Vector3.up*Range(.24f,.62f) + transform.right*Range(-.3f,.3f);
-        Emit(smoke,hit.point+Vector3.up*.13f,velocity,settings.smokeLifetime,settings.smokeSize,settings.smokeColor);
+        EmitTyreAt(transform.TransformPoint(new Vector3(side * .77f, -.21f, -1.34f)));
     }
 
-    void EmitExhaust(float side,bool boost)
+    void EmitTyreAt(Vector3 position)
     {
-        Vector3 p = transform.TransformPoint(new Vector3(side*.68f,-.31f,-2.16f));
+        LayerMask groundMask = car ? car.GroundMask : (LayerMask)1;
+        if (!Physics.Raycast(position + Vector3.up * .3f, Vector3.down, out var hit, .8f, groundMask, QueryTriggerInteraction.Ignore)) return;
+        var velocity = body.linearVelocity * .13f + Vector3.up * Range(.24f, .62f) + transform.right * Range(-.3f, .3f);
+        Emit(smoke, hit.point + Vector3.up * .13f, velocity, settings.smokeLifetime, settings.smokeSize, settings.smokeColor);
+    }
+
+    void EmitExhaust(float side, bool boost)
+    {
+        EmitExhaustAt(transform.TransformPoint(new Vector3(side * .68f, -.31f, -2.16f)), boost);
+    }
+
+    void EmitExhaustAt(Vector3 p, bool boost)
+    {
         Vector3 forward = transform.forward;
         if (boost)
         {
-            float life = Range(.07f,.13f);
-            Vector3 velocity = body.linearVelocity-forward*(settings.flameLength/life);
-            Emit(flame,p,velocity,new Vector2(life,life),new Vector2(.12f,.25f),settings.flameColor);
+            float life = Range(.07f, .13f);
+            Vector3 velocity = body.linearVelocity - forward * (settings.flameLength / life);
+            Emit(flame, p, velocity, new Vector2(life, life), new Vector2(.12f, .25f), settings.flameColor);
         }
         else
         {
-            Vector3 velocity = body.linearVelocity*.55f-forward*Range(.45f,1.0f)+Vector3.up*.17f;
-            Emit(exhaust,p,velocity,new Vector2(.22f,.52f),new Vector2(.09f,.18f),settings.exhaustColor);
+            Vector3 velocity = body.linearVelocity * .55f - forward * Range(.45f, 1.0f) + Vector3.up * .17f;
+            Emit(exhaust, p, velocity, new Vector2(.22f, .52f), new Vector2(.09f, .18f), settings.exhaustColor);
         }
     }
 
@@ -156,17 +191,26 @@ public sealed class RetroCarEffects : MonoBehaviour
 
     void OnDisable()
     {
-        if (smoke) smoke.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-        if (exhaust) exhaust.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-        if (flame) flame.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-        smokeBudget = exhaustBudget = flameBudget = 0;
+        if (car) car.CarReset -= ResetBudgets;
+        if (smoke) smoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (exhaust) exhaust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (flame) flame.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ResetBudgets();
     }
 
     void OnEnable()
     {
+        if (!car) car = GetComponent<ArcadeCarController>();
+        if (car) car.CarReset += ResetBudgets;
         if (smoke) smoke.Play();
         if (exhaust) exhaust.Play();
         if (flame) flame.Play();
+    }
+
+    void ResetBudgets()
+    {
+        smokeBudget = exhaustBudget = flameBudget = 0;
+        if (flame) flame.Clear(true);
     }
 
     void OnDestroy()

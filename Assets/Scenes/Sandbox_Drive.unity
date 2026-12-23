@@ -10321,6 +10321,7 @@ MonoBehaviour:
   - {x: 130, y: 0, z: -145}
   - {x: 65, y: 0, z: -145}
   - {x: 65, y: 0, z: 125}
+  routePoints: []
 --- !u!222 &197718068
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -35404,6 +35405,9 @@ MonoBehaviour:
   - {x: 125.7, y: 0, z: -147.7}
   - {x: 69.3, y: 0, z: -147.7}
   cruiseSpeed: 10
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 5
 --- !u!65 &701631892
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -46151,6 +46155,9 @@ MonoBehaviour:
   - {x: 4.3, y: 0, z: 87.7}
   - {x: 60.699997, y: 0, z: 87.7}
   cruiseSpeed: 11
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 5
 --- !u!65 &900486543
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -49696,6 +49703,9 @@ MonoBehaviour:
   - {x: 4.3, y: 0, z: 32.7}
   - {x: 60.699997, y: 0, z: 32.7}
   cruiseSpeed: 9
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 5
 --- !u!65 &952675443
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -50517,6 +50527,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarCamera
   target: {fileID: 2028906818}
   config: {fileID: 11400000, guid: 21bc40274742f1e4887374810170e399, type: 2}
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 5
+  collisionRadius: 0.28
 --- !u!114 &961739755
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50630,6 +50644,7 @@ GameObject:
   m_Component:
   - component: {fileID: 964861975}
   - component: {fileID: 964861976}
+  - component: {fileID: 964861977}
   m_Layer: 0
   m_Name: Sodium pool
   m_TagString: Untagged
@@ -50717,6 +50732,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &964861977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 964861974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &967400247
 GameObject:
   m_ObjectHideFlags: 0
@@ -53120,6 +53164,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1015605304}
   - component: {fileID: 1015605305}
+  - component: {fileID: 1015605306}
   m_Layer: 0
   m_Name: Sodium pool
   m_TagString: Untagged
@@ -53207,6 +53252,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1015605306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1015605303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1020757762
 GameObject:
   m_ObjectHideFlags: 0
@@ -57242,6 +57316,9 @@ MonoBehaviour:
   - {x: 60.699997, y: 0, z: 27.3}
   - {x: 4.3, y: 0, z: 27.3}
   cruiseSpeed: 10
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 5
 --- !u!65 &1089938917
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -59455,6 +59532,9 @@ MonoBehaviour:
   - {x: 69.3, y: 0, z: -87.3}
   - {x: 125.7, y: 0, z: -87.3}
   cruiseSpeed: 11
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 5
 --- !u!65 &1132308408
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -63162,6 +63242,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1185877600}
   - component: {fileID: 1185877601}
+  - component: {fileID: 1185877602}
   m_Layer: 0
   m_Name: Lamp 171
   m_TagString: Untagged
@@ -63249,6 +63330,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1185877602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185877599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1186014755
 GameObject:
   m_ObjectHideFlags: 0
@@ -63398,6 +63508,9 @@ MonoBehaviour:
   - {x: 125.7, y: 0, z: 82.3}
   - {x: 69.3, y: 0, z: 82.3}
   cruiseSpeed: 12
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 5
 --- !u!65 &1190003678
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -74923,6 +75036,9 @@ MonoBehaviour:
   - {x: 60.699997, y: 0, z: -92.7}
   - {x: 4.3, y: 0, z: -92.7}
   cruiseSpeed: 12
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 5
 --- !u!65 &1416485219
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -99594,6 +99710,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1838732706}
   - component: {fileID: 1838732707}
+  - component: {fileID: 1838732708}
   m_Layer: 0
   m_Name: Headlamp beam
   m_TagString: Untagged
@@ -99681,6 +99798,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1838732708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1838732705}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1840657120
 GameObject:
   m_ObjectHideFlags: 0
@@ -111109,6 +111255,9 @@ MonoBehaviour:
   - {x: 69.3, y: 0, z: 127.7}
   - {x: 125.7, y: 0, z: 127.7}
   cruiseSpeed: 9
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 5
 --- !u!65 &1965495777
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -115041,6 +115190,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0b9a919e8c98af49a7d9b9fbae7ed92, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DriveTuning
+  profileId: R32
 --- !u!114 &2028906826
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115102,6 +115252,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RetroCarEffects
   settings: {fileID: 11400000, guid: 952bc1928e3f4736a1686a2351174d41, type: 2}
   particleShader: {fileID: 4800000, guid: 27a7d6ef77a7479c862164951f9b3888, type: 3}
+  rearTyrePoints: []
+  exhaustPoints: []
 --- !u!1 &2029361180
 GameObject:
   m_ObjectHideFlags: 0

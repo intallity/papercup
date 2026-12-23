@@ -5,9 +5,13 @@ public sealed class CarCamera : MonoBehaviour
 {
     [SerializeField] ArcadeCarController target;
     [SerializeField] CameraConfigSO config;
+    [SerializeField] LayerMask obstacleMask = (1 << 0) | (1 << 2);
+    [SerializeField, Min(0.05f)] float collisionRadius = 0.28f;
+    readonly RaycastHit[] cameraHits = new RaycastHit[32];
 
     Camera lens;
     Rigidbody targetBody;
+    ArcadeCarController subscribedTarget;
     Quaternion heading;
     float smoothedEyeY;
     float smoothedFocusY;
@@ -58,7 +62,32 @@ public sealed class CarCamera : MonoBehaviour
         lens = GetComponent<Camera>();
         shakeSeed = Random.Range(0f, 100f);
         CacheTargetBody();
+        SubscribeTarget();
         if (target) Snap();
+    }
+
+    void OnDisable()
+    {
+        UnsubscribeTarget();
+    }
+
+    void SubscribeTarget()
+    {
+        if (subscribedTarget == target) return;
+        UnsubscribeTarget();
+        CacheTargetBody();
+        if (target)
+        {
+            target.CarReset += Snap;
+            subscribedTarget = target;
+        }
+    }
+
+    void UnsubscribeTarget()
+    {
+        if (!subscribedTarget) return;
+        subscribedTarget.CarReset -= Snap;
+        subscribedTarget = null;
     }
 
     void CacheTargetBody()
@@ -66,9 +95,10 @@ public sealed class CarCamera : MonoBehaviour
         targetBody = target ? target.GetComponent<Rigidbody>() : null;
     }
 
-    void Snap()
+    public void Snap()
     {
         if (!target) return;
+        if (!lens) lens = GetComponent<Camera>();
         launch = 0f;
         currentPullback = 0f;
         smoothedLateral = 0f;
@@ -78,10 +108,10 @@ public sealed class CarCamera : MonoBehaviour
         previousPos = target.transform.position;
         heading = Quaternion.Euler(0f, target.transform.eulerAngles.y, 0f);
         currentFov = Mathf.Clamp(BaseFov - IntroFovDrop, 35f, MaxFov);
-        lens.fieldOfView = currentFov;
+        if (lens) lens.fieldOfView = currentFov;
 
         Vector3 offset = new Vector3(-1.48f, Height - 1.24f, -Distance + 1.1f);
-        Vector3 eye = previousPos + heading * offset;
+        Vector3 eye = ResolveCollision(previousPos + Vector3.up * 0.85f, previousPos + heading * offset);
         Vector3 focus = previousPos + heading * new Vector3(0f, FocusHeight - 0.17f, LookAhead - 4.85f);
         smoothedEyeY = eye.y;
         smoothedFocusY = focus.y;
@@ -89,10 +119,37 @@ public sealed class CarCamera : MonoBehaviour
         initialized = true;
     }
 
+    Vector3 ResolveCollision(Vector3 pivot, Vector3 desiredEye)
+    {
+        if (obstacleMask.value == 0) return desiredEye;
+        Vector3 delta = desiredEye - pivot;
+        float dist = delta.magnitude;
+        if (dist <= 0.01f) return desiredEye;
+        Vector3 dir = delta / dist;
+        int count = Physics.SphereCastNonAlloc(pivot, collisionRadius, dir, cameraHits, dist,
+            obstacleMask, QueryTriggerInteraction.Ignore);
+        RaycastHit[] hits = cameraHits;
+        if (count == cameraHits.Length)
+        {
+            hits = Physics.SphereCastAll(pivot, collisionRadius, dir, dist, obstacleMask, QueryTriggerInteraction.Ignore);
+            count = hits.Length;
+        }
+        float safeDist = dist;
+        for (int i = 0; i < count; i++)
+        {
+            var hit = hits[i];
+            if (!hit.collider || hit.collider.transform.IsChildOf(target.transform)) continue;
+            safeDist = Mathf.Min(safeDist, Mathf.Max(0f, hit.distance - .12f));
+        }
+        return pivot + dir * safeDist;
+    }
+
     void LateUpdate()
     {
         if (!target) return;
+        if (!lens) lens = GetComponent<Camera>();
         if (!targetBody) CacheTargetBody();
+        if (subscribedTarget != target) SubscribeTarget();
         if (!initialized) Snap();
 
         float dt = Time.deltaTime;
@@ -163,7 +220,7 @@ public sealed class CarCamera : MonoBehaviour
         targetFov = Mathf.Clamp(targetFov, 35f, MaxFov);
         float fovRate = target.IsBoosting ? FovResponse * 1.45f : FovResponse;
         currentFov = Mathf.Lerp(currentFov, targetFov, 1f - Mathf.Exp(-fovRate * dt));
-        lens.fieldOfView = currentFov;
+        if (lens) lens.fieldOfView = currentFov;
 
         // Keep chase distance speed-independent: smooth local offsets and world Y only.
         float targetLateral = Mathf.Clamp(-signedSlip * 0.08f, -0.55f, 0.55f) * (1f - intro);
@@ -172,16 +229,16 @@ public sealed class CarCamera : MonoBehaviour
         float sideOffset = -1.48f * intro + smoothedLateral;
         float desiredHeight = Height - 1.24f * intro + 0.08f * speedNorm * (1f - intro);
         float desiredDist = -Distance + 1.1f * intro - currentPullback * (1f - intro);
-        Vector3 eye = carPos + heading * new Vector3(sideOffset, desiredHeight, desiredDist);
+        Vector3 eyeCandidate = carPos + heading * new Vector3(sideOffset, desiredHeight, desiredDist);
         Vector3 focus = carPos + heading * new Vector3(
             smoothedLateral * 0.35f,
             FocusHeight - 0.17f * intro,
             LookAhead - 4.85f * intro + currentPullback * 0.35f * (1f - intro));
 
         float vertAlpha = 1f - Mathf.Exp(-VerticalSharpness * dt);
-        smoothedEyeY = Mathf.Lerp(smoothedEyeY, eye.y, vertAlpha);
+        smoothedEyeY = Mathf.Lerp(smoothedEyeY, eyeCandidate.y, vertAlpha);
         smoothedFocusY = Mathf.Lerp(smoothedFocusY, focus.y, vertAlpha);
-        eye.y = smoothedEyeY;
+        eyeCandidate.y = smoothedEyeY;
         focus.y = smoothedFocusY;
 
         // Subtle roll into corners/drift (including high-speed lateral G) and pitch nod under accel/brake.
@@ -215,8 +272,9 @@ public sealed class CarCamera : MonoBehaviour
             ? Mathf.Clamp01(totalShake / (SpeedShake + BoostShake + SlipShake))
             : 0f;
 
+        Vector3 eye = ResolveCollision(carPos + Vector3.up * 0.85f, eyeCandidate + shakeOffset);
         Quaternion look = Quaternion.LookRotation(focus - eye, Vector3.up);
         Quaternion tilt = Quaternion.Euler(currentPitch + ny * AngularShake * 0.35f * shakeRatio, 0f, currentRoll + nr * AngularShake * shakeRatio);
-        transform.SetPositionAndRotation(eye + shakeOffset, look * tilt);
+        transform.SetPositionAndRotation(eye, look * tilt);
     }
 }

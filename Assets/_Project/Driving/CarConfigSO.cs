@@ -27,6 +27,8 @@ public sealed class CarConfigSO : ScriptableObject
     [Min(0)] public float nitroAcceleration = 5;
     [Min(0)] public float nitroSeconds = 4;
     [Min(1)] public float nitroSpeedMultiplier = 1.25f;
+    [Min(0)] public float nitroCruiseRecharge = .06f;
+    [Min(0)] public float nitroDriftRecharge = .45f;
 
     [Header("Suspension per corner (m, N/m, N·s/m)")]
     [Min(0.1f)] public float restLength = 0.65f;

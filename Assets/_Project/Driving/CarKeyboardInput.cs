@@ -9,6 +9,7 @@ public sealed class CarKeyboardInput : MonoBehaviour
 
     void Update()
     {
+        if (!car) return;
         // Enable this component only for the local owner in multiplayer.
         Keyboard k = Keyboard.current;
         if (k == null)

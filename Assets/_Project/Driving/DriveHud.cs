@@ -7,6 +7,7 @@ public sealed class DriveHud : MaskableGraphic
     [SerializeField] MeshFilter road;
     [SerializeField] float mapRange = 155;
     [SerializeField] Vector3[] extraRoadSegments;
+    [SerializeField] Vector3[] routePoints;
     Vector3[] route;
     TrafficVehicle[] traffic;
     static readonly Color32 Border = new(228, 223, 208, 220);
@@ -19,12 +20,23 @@ public sealed class DriveHud : MaskableGraphic
     {
         base.OnEnable();
         traffic = FindObjectsByType<TrafficVehicle>(FindObjectsSortMode.None);
+        if (routePoints != null && routePoints.Length > 1)
+        {
+            route = routePoints;
+            return;
+        }
         if (!road || !road.sharedMesh) return;
         var vertices = road.sharedMesh.vertices;
-        if (vertices.Length < 17 || vertices.Length % 17 != 0) return;
-        route = new Vector3[(vertices.Length / 17 - 1) / 5 + 1];
-        for (int i = 0; i < route.Length; i++)
-            route[i] = road.transform.TransformPoint(vertices[i * 85 + 8]);
+        if (vertices.Length >= 17 && vertices.Length % 17 == 0)
+        {
+            route = new Vector3[(vertices.Length / 17 - 1) / 5 + 1];
+            for (int i = 0; i < route.Length; i++)
+                route[i] = road.transform.TransformPoint(vertices[i * 85 + 8]);
+        }
+        else
+        {
+            Debug.LogWarning($"[{name}] Road mesh vertex layout changed ({vertices.Length} verts). Assign routePoints explicitly to keep the radar route.", this);
+        }
     }
 
     void LateUpdate()
