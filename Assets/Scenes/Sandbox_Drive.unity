@@ -25871,6 +25871,7 @@ GameObject:
   - component: {fileID: 505160994}
   - component: {fileID: 505160996}
   - component: {fileID: 505160995}
+  - component: {fileID: 505160997}
   m_Layer: 0
   m_Name: Cross street 125
   m_TagString: Untagged
@@ -25949,6 +25950,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 505160993}
+  m_Mesh: {fileID: 4300000, guid: cfa531aca94d44e4b969a7c1ae36ea9a, type: 2}
+--- !u!64 &505160997
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505160993}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: cfa531aca94d44e4b969a7c1ae36ea9a, type: 2}
 --- !u!1 &506980311
 GameObject:
@@ -34500,6 +34523,7 @@ GameObject:
   - component: {fileID: 683450324}
   - component: {fileID: 683450326}
   - component: {fileID: 683450325}
+  - component: {fileID: 683450327}
   m_Layer: 0
   m_Name: Road
   m_TagString: Untagged
@@ -34578,6 +34602,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 683450323}
+  m_Mesh: {fileID: 4300000, guid: b86023048a3663a4c94b614904224bf3, type: 2}
+--- !u!64 &683450327
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683450323}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: b86023048a3663a4c94b614904224bf3, type: 2}
 --- !u!1 &686589695
 GameObject:
@@ -46917,6 +46963,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 911380675}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!64 &912241119
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1914000002}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 2a98e0b9c27b54e89616b56cbb4f64ec, type: 2}
 --- !u!1 &912482180
 GameObject:
   m_ObjectHideFlags: 0
@@ -71909,6 +71977,7 @@ GameObject:
   - component: {fileID: 1359790365}
   - component: {fileID: 1359790367}
   - component: {fileID: 1359790366}
+  - component: {fileID: 1359790368}
   m_Layer: 0
   m_Name: Cross street 85
   m_TagString: Untagged
@@ -71987,6 +72056,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1359790364}
+  m_Mesh: {fileID: 4300000, guid: fdc8b241e66a3b343b924a115dfa1834, type: 2}
+--- !u!64 &1359790368
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359790364}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: fdc8b241e66a3b343b924a115dfa1834, type: 2}
 --- !u!1 &1361797579
 GameObject:
@@ -90266,6 +90357,7 @@ GameObject:
   - component: {fileID: 1681777946}
   - component: {fileID: 1681777948}
   - component: {fileID: 1681777947}
+  - component: {fileID: 1681777949}
   m_Layer: 0
   m_Name: Cross street -145
   m_TagString: Untagged
@@ -90344,6 +90436,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1681777945}
+  m_Mesh: {fileID: 4300000, guid: 9374c43e3beacee48b345679e6384764, type: 2}
+--- !u!64 &1681777949
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1681777945}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 9374c43e3beacee48b345679e6384764, type: 2}
 --- !u!1 &1681928546
 GameObject:
@@ -102838,6 +102952,7 @@ GameObject:
   - component: {fileID: 1914000003}
   - component: {fileID: 1914000004}
   - component: {fileID: 1914000005}
+  - component: {fileID: 912241119}
   m_Layer: 0
   m_Name: Asphalt geometry
   m_TagString: Untagged
@@ -108297,6 +108412,7 @@ GameObject:
   - component: {fileID: 1915988673}
   - component: {fileID: 1915988675}
   - component: {fileID: 1915988674}
+  - component: {fileID: 1915988676}
   m_Layer: 0
   m_Name: Freight avenue
   m_TagString: Untagged
@@ -108375,6 +108491,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1915988672}
+  m_Mesh: {fileID: 4300000, guid: e1be1640b159f1d4bb6a0bc5f64bf193, type: 2}
+--- !u!64 &1915988676
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1915988672}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: e1be1640b159f1d4bb6a0bc5f64bf193, type: 2}
 --- !u!1 &1923509603
 GameObject:
@@ -118593,6 +118731,7 @@ GameObject:
   - component: {fileID: 2106370076}
   - component: {fileID: 2106370078}
   - component: {fileID: 2106370077}
+  - component: {fileID: 2106370079}
   m_Layer: 0
   m_Name: North avenue
   m_TagString: Untagged
@@ -118671,6 +118810,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2106370075}
+  m_Mesh: {fileID: 4300000, guid: 80b109e1aa546db4aa3d514e4c863e7e, type: 2}
+--- !u!64 &2106370079
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106370075}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 80b109e1aa546db4aa3d514e4c863e7e, type: 2}
 --- !u!1 &2109297173
 GameObject:

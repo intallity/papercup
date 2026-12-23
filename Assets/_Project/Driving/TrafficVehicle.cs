@@ -36,8 +36,8 @@ public sealed class TrafficVehicle : MonoBehaviour
         float angle = Quaternion.Angle(body.rotation, desired);
         float targetSpeed = Mathf.Lerp(cruiseSpeed, 3.2f, Mathf.InverseLerp(6, 65, angle));
         float stoppingDistance = 1.8f + speed * 0.9f + speed * speed / 12;
-        int count = Physics.SphereCastNonAlloc(position + Vector3.up * .55f + body.rotation * Vector3.forward * 2.45f,
-            .75f, body.rotation * Vector3.forward, obstacles, stoppingDistance, ~0, QueryTriggerInteraction.Ignore);
+        int count = Physics.SphereCastNonAlloc(position + Vector3.up * .85f + body.rotation * Vector3.forward * 2.45f,
+            .65f, body.rotation * Vector3.forward, obstacles, stoppingDistance, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
         {
             if (obstacles[i].rigidbody == body) continue;
